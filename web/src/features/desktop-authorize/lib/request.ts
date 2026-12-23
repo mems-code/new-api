@@ -21,7 +21,8 @@ export type DesktopAuthorizeSearch = {
   state?: string
   code_challenge?: string
   device?: string
-  done?: string
+  /** 1 after the code reached the desktop app, 'cancelled' after a denial */
+  done?: 1 | 'cancelled'
 }
 
 export type DesktopAuthorizeRequest = {

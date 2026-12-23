@@ -23,20 +23,20 @@ import { DesktopAuthorize } from '@/features/desktop-authorize'
 import { resolveAuthentication } from '@/lib/auth-session'
 import { useAuthStore } from '@/stores/auth-store'
 
-// TanStack Router parses search values as JSON, so `done=1` arrives as a
-// number; every field is normalized back to a string.
-const searchValue = z.preprocess(
-  (value) =>
-    value === undefined || value === null ? undefined : String(value),
-  z.string().optional()
-)
+// TanStack Router parses search values as JSON and rewrites the URL when the
+// validated value differs, so values are kept as parsed: `done=1` arrives as
+// the number 1. A non-string parameter is dropped and fails validation later.
+const searchValue = z.string().optional().catch(undefined)
 
 const searchSchema = z.object({
   redirect_uri: searchValue,
   state: searchValue,
   code_challenge: searchValue,
   device: searchValue,
-  done: searchValue,
+  done: z
+    .union([z.literal(1), z.literal('cancelled')])
+    .optional()
+    .catch(undefined),
 })
 
 function DesktopAuthorizePage() {

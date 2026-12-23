@@ -88,7 +88,7 @@ export function DesktopAuthorize(props: DesktopAuthorizeProps) {
     },
   })
 
-  if (props.search.done === '1') {
+  if (props.search.done === 1) {
     return (
       <ResultScreen
         icon={<CircleCheck className='h-8 w-8' aria-hidden='true' />}
