@@ -7833,6 +7833,23 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V 4",
-    "Zoom": "ズーム"
+    "Zoom": "ズーム",
+    "Account": "アカウント",
+    "Authorization code is invalid or expired": "認可コードが無効か期限切れです",
+    "Authorization complete": "認可が完了しました",
+    "Confirm sign-in": "ログインを確認",
+    "Device": "デバイス",
+    "Failed to authorize GourdChat Desktop": "GourdChat Desktop の認可に失敗しました",
+    "GourdChat Desktop is requesting access to your account on {{host}}.": "GourdChat Desktop が {{host}} のアカウントへのアクセスを求めています。",
+    "Invalid authorization request": "無効な認可リクエストです",
+    "Invalid desktop authorization request": "無効なデスクトップ認可リクエストです",
+    "Only continue if you just started signing in from GourdChat on this computer. If you did not, choose Cancel.": "このコンピューターの GourdChat でログインを開始した直後の場合のみ続行してください。心当たりがない場合はキャンセルを選択してください。",
+    "Returning to GourdChat...": "GourdChat に戻っています...",
+    "Sign in to GourdChat Desktop": "GourdChat Desktop にログイン",
+    "Sign-in cancelled": "ログインをキャンセルしました",
+    "This link is incomplete. Start signing in again from GourdChat.": "このリンクは不完全です。GourdChat からもう一度ログインしてください。",
+    "You can close this page and return to GourdChat.": "このページを閉じて GourdChat に戻れます。",
+    "You can close this page once GourdChat opens.": "GourdChat が開いたらこのページを閉じてかまいません。",
+    "You can close this page.": "このページを閉じてかまいません。"
   }
 }

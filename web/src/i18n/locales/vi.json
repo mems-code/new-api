@@ -7833,6 +7833,23 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Account": "Tài khoản",
+    "Authorization code is invalid or expired": "Mã ủy quyền không hợp lệ hoặc đã hết hạn",
+    "Authorization complete": "Đã ủy quyền xong",
+    "Confirm sign-in": "Xác nhận đăng nhập",
+    "Device": "Thiết bị",
+    "Failed to authorize GourdChat Desktop": "Không thể ủy quyền GourdChat Desktop",
+    "GourdChat Desktop is requesting access to your account on {{host}}.": "GourdChat Desktop đang yêu cầu truy cập tài khoản của bạn trên {{host}}.",
+    "Invalid authorization request": "Yêu cầu ủy quyền không hợp lệ",
+    "Invalid desktop authorization request": "Yêu cầu ủy quyền máy tính không hợp lệ",
+    "Only continue if you just started signing in from GourdChat on this computer. If you did not, choose Cancel.": "Chỉ tiếp tục nếu bạn vừa bắt đầu đăng nhập từ GourdChat trên máy tính này. Nếu không phải bạn, hãy chọn Hủy.",
+    "Returning to GourdChat...": "Đang quay lại GourdChat...",
+    "Sign in to GourdChat Desktop": "Đăng nhập GourdChat Desktop",
+    "Sign-in cancelled": "Đã hủy đăng nhập",
+    "This link is incomplete. Start signing in again from GourdChat.": "Liên kết này không đầy đủ. Hãy đăng nhập lại từ GourdChat.",
+    "You can close this page and return to GourdChat.": "Bạn có thể đóng trang này và quay lại GourdChat.",
+    "You can close this page once GourdChat opens.": "Bạn có thể đóng trang này khi GourdChat đã mở.",
+    "You can close this page.": "Bạn có thể đóng trang này."
   }
 }

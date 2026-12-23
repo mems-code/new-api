@@ -7833,6 +7833,23 @@
     "Zhipu": "智譜",
     "Zhipu GLM": "智譜GLM",
     "Zhipu V4": "智譜 V4",
-    "Zoom": "縮放"
+    "Zoom": "縮放",
+    "Account": "帳號",
+    "Authorization code is invalid or expired": "授權碼無效或已過期",
+    "Authorization complete": "授權完成",
+    "Confirm sign-in": "確認登入",
+    "Device": "裝置",
+    "Failed to authorize GourdChat Desktop": "授權 GourdChat 桌面端失敗",
+    "GourdChat Desktop is requesting access to your account on {{host}}.": "GourdChat 桌面端正在請求存取你在 {{host}} 上的帳號。",
+    "Invalid authorization request": "無效的授權請求",
+    "Invalid desktop authorization request": "無效的桌面端授權請求",
+    "Only continue if you just started signing in from GourdChat on this computer. If you did not, choose Cancel.": "僅當你剛剛在本機的 GourdChat 中發起登入時才繼續。如果不是你發起的，請選擇取消。",
+    "Returning to GourdChat...": "正在返回 GourdChat...",
+    "Sign in to GourdChat Desktop": "登入 GourdChat 桌面端",
+    "Sign-in cancelled": "已取消登入",
+    "This link is incomplete. Start signing in again from GourdChat.": "此連結不完整，請在 GourdChat 中重新發起登入。",
+    "You can close this page and return to GourdChat.": "可以關閉此頁面，返回 GourdChat。",
+    "You can close this page once GourdChat opens.": "GourdChat 開啟後即可關閉此頁面。",
+    "You can close this page.": "可以關閉此頁面。"
   }
 }

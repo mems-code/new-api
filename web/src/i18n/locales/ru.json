@@ -7833,6 +7833,23 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Account": "Аккаунт",
+    "Authorization code is invalid or expired": "Код авторизации недействителен или истёк",
+    "Authorization complete": "Авторизация завершена",
+    "Confirm sign-in": "Подтвердить вход",
+    "Device": "Устройство",
+    "Failed to authorize GourdChat Desktop": "Не удалось авторизовать GourdChat Desktop",
+    "GourdChat Desktop is requesting access to your account on {{host}}.": "GourdChat Desktop запрашивает доступ к вашему аккаунту на {{host}}.",
+    "Invalid authorization request": "Недействительный запрос авторизации",
+    "Invalid desktop authorization request": "Недействительный запрос авторизации настольного приложения",
+    "Only continue if you just started signing in from GourdChat on this computer. If you did not, choose Cancel.": "Продолжайте, только если вы только что начали вход в GourdChat на этом компьютере. Если это были не вы, выберите «Отмена».",
+    "Returning to GourdChat...": "Возврат в GourdChat...",
+    "Sign in to GourdChat Desktop": "Вход в GourdChat Desktop",
+    "Sign-in cancelled": "Вход отменён",
+    "This link is incomplete. Start signing in again from GourdChat.": "Ссылка неполная. Начните вход заново в GourdChat.",
+    "You can close this page and return to GourdChat.": "Можно закрыть эту страницу и вернуться в GourdChat.",
+    "You can close this page once GourdChat opens.": "Эту страницу можно закрыть после открытия GourdChat.",
+    "You can close this page.": "Можно закрыть эту страницу."
   }
 }
