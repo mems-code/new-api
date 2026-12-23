@@ -6,6 +6,7 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -38,22 +39,36 @@ type desktopTestResponse struct {
 	} `json:"data"`
 }
 
-func setupDesktopAuthTest(t *testing.T) (*gorm.DB, *model.User, service.AuthIdentity) {
+// desktopAuthDialects lists the primary databases the desktop exchange must
+// work on; MySQL and PostgreSQL run when their DSN variables are set.
+var desktopAuthDialects = []struct{ kind, env string }{{"sqlite", ""}, {"mysql", "TEST_MYSQL_DSN"}, {"postgres", "TEST_POSTGRES_DSN"}}
+
+func setupDesktopAuthTest(t *testing.T, kind, env string) (*gorm.DB, *model.User, service.AuthIdentity) {
 	t.Helper()
+	if env != "" && os.Getenv(env) == "" {
+		t.Skip("set " + env + " to run this database")
+	}
 	previousDB, previousLogDB := model.DB, model.LOG_DB
-	previousRedis := common.RedisEnabled
-	previousSecret := common.SessionSecret
-	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-	require.NoError(t, err)
-	require.NoError(t, db.AutoMigrate(&model.User{}, &model.UserSession{}, &model.AuthFlow{}, &model.Log{}))
-	model.DB, model.LOG_DB = db, db
-	common.RedisEnabled = false
-	common.SessionSecret = "desktop-auth-test-secret"
+	previousRedis, previousSecret := common.RedisEnabled, common.SessionSecret
 	t.Cleanup(func() {
 		model.DB, model.LOG_DB = previousDB, previousLogDB
-		common.RedisEnabled = previousRedis
-		common.SessionSecret = previousSecret
+		common.RedisEnabled, common.SessionSecret = previousRedis, previousSecret
 	})
+	// SQLite stays in memory: the shared file-backed fixture cannot delete its
+	// database file on Windows while the pool still holds it.
+	var db *gorm.DB
+	if kind == "sqlite" {
+		var err error
+		db, err = gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
+		require.NoError(t, err)
+		require.NoError(t, db.AutoMigrate(&model.User{}))
+		model.DB, model.LOG_DB = db, db
+		common.RedisEnabled = false
+	} else {
+		db = modelManagementDB(t, kind, os.Getenv(env))
+	}
+	require.NoError(t, db.AutoMigrate(&model.UserSession{}, &model.AuthFlow{}, &model.Log{}))
+	common.SessionSecret = "desktop-auth-test-secret"
 	gin.SetMode(gin.TestMode)
 
 	user := &model.User{
@@ -129,97 +144,113 @@ func TestValidDesktopRedirectURI(t *testing.T) {
 }
 
 func TestDesktopAuthorizeExchangesOnceForDesktopSession(t *testing.T) {
-	db, user, identity := setupDesktopAuthTest(t)
-	code := desktopAuthorizeCode(t, identity)
+	for _, dialect := range desktopAuthDialects {
+		t.Run(dialect.kind, func(t *testing.T) {
+			db, user, identity := setupDesktopAuthTest(t, dialect.kind, dialect.env)
+			code := desktopAuthorizeCode(t, identity)
 
-	recorder, response := desktopExchange(t, code, desktopTestVerifier, desktopTestRedirect)
-	require.True(t, response.Success, recorder.Body.String())
-	assert.NotEmpty(t, response.Data.AccessToken)
-	assert.Equal(t, "desktop", response.Data.Session.LoginMethod)
-	assert.Contains(t, recorder.Header().Get("Set-Cookie"), "new_api_refresh=")
-	assert.Equal(t, "no-store", recorder.Header().Get("Cache-Control"))
+			recorder, response := desktopExchange(t, code, desktopTestVerifier, desktopTestRedirect)
+			require.True(t, response.Success, recorder.Body.String())
+			assert.NotEmpty(t, response.Data.AccessToken)
+			assert.Equal(t, "desktop", response.Data.Session.LoginMethod)
+			assert.Contains(t, recorder.Header().Get("Set-Cookie"), "new_api_refresh=")
+			assert.Equal(t, "no-store", recorder.Header().Get("Cache-Control"))
 
-	var session model.UserSession
-	require.NoError(t, db.Where("sid = ?", response.Data.Session.SID).First(&session).Error)
-	assert.Equal(t, user.Id, session.UserID)
-	assert.Equal(t, "GourdChat Desktop (Workstation01); gourdchat-test", session.UserAgent)
+			var session model.UserSession
+			require.NoError(t, db.Where("sid = ?", response.Data.Session.SID).First(&session).Error)
+			assert.Equal(t, user.Id, session.UserID)
+			assert.Equal(t, "GourdChat Desktop (Workstation01); gourdchat-test", session.UserAgent)
 
-	_, replay := desktopExchange(t, code, desktopTestVerifier, desktopTestRedirect)
-	assert.False(t, replay.Success)
-	assert.Equal(t, desktopInvalidCodeKey, replay.MessageKey)
+			_, replay := desktopExchange(t, code, desktopTestVerifier, desktopTestRedirect)
+			assert.False(t, replay.Success)
+			assert.Equal(t, desktopInvalidCodeKey, replay.MessageKey)
+		})
+	}
 }
 
 func TestDesktopTokenRejectsMismatchAndBurnsCode(t *testing.T) {
-	_, _, identity := setupDesktopAuthTest(t)
-	wrongVerifier := strings.Repeat("a", 43)
+	for _, dialect := range desktopAuthDialects {
+		t.Run(dialect.kind, func(t *testing.T) {
+			_, _, identity := setupDesktopAuthTest(t, dialect.kind, dialect.env)
+			wrongVerifier := strings.Repeat("a", 43)
 
-	cases := []struct {
-		name     string
-		verifier string
-		redirect string
-	}{
-		{"pkce mismatch", wrongVerifier, desktopTestRedirect},
-		{"redirect mismatch", desktopTestVerifier, "http://127.0.0.1:53683/callback"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			code := desktopAuthorizeCode(t, identity)
-			_, response := desktopExchange(t, code, tc.verifier, tc.redirect)
-			assert.False(t, response.Success)
-			assert.Equal(t, desktopInvalidCodeKey, response.MessageKey)
+			cases := []struct {
+				name     string
+				verifier string
+				redirect string
+			}{
+				{"pkce mismatch", wrongVerifier, desktopTestRedirect},
+				{"redirect mismatch", desktopTestVerifier, "http://127.0.0.1:53683/callback"},
+			}
+			for _, tc := range cases {
+				t.Run(tc.name, func(t *testing.T) {
+					code := desktopAuthorizeCode(t, identity)
+					_, response := desktopExchange(t, code, tc.verifier, tc.redirect)
+					assert.False(t, response.Success)
+					assert.Equal(t, desktopInvalidCodeKey, response.MessageKey)
 
-			_, retry := desktopExchange(t, code, desktopTestVerifier, desktopTestRedirect)
-			assert.False(t, retry.Success, "a failed exchange must consume the code")
+					_, retry := desktopExchange(t, code, desktopTestVerifier, desktopTestRedirect)
+					assert.False(t, retry.Success, "a failed exchange must consume the code")
+				})
+			}
 		})
 	}
 }
 
 func TestDesktopTokenRejectsExpiredAndRevokedAuthorization(t *testing.T) {
-	db, user, identity := setupDesktopAuthTest(t)
+	for _, dialect := range desktopAuthDialects {
+		t.Run(dialect.kind, func(t *testing.T) {
+			db, user, identity := setupDesktopAuthTest(t, dialect.kind, dialect.env)
 
-	expired := desktopAuthorizeCode(t, identity)
-	require.NoError(t, db.Model(&model.AuthFlow{}).Where("purpose = ?", model.AuthFlowPurposeDesktopAuthorize).
-		Update("expires_at", time.Now().Add(-time.Second)).Error)
-	_, response := desktopExchange(t, expired, desktopTestVerifier, desktopTestRedirect)
-	assert.False(t, response.Success)
-	assert.Equal(t, desktopInvalidCodeKey, response.MessageKey)
+			expired := desktopAuthorizeCode(t, identity)
+			require.NoError(t, db.Model(&model.AuthFlow{}).Where("purpose = ?", model.AuthFlowPurposeDesktopAuthorize).
+				Update("expires_at", time.Now().Add(-time.Second)).Error)
+			_, response := desktopExchange(t, expired, desktopTestVerifier, desktopTestRedirect)
+			assert.False(t, response.Success)
+			assert.Equal(t, desktopInvalidCodeKey, response.MessageKey)
 
-	// A password change or forced logout after authorization bumps auth_version.
-	revoked := desktopAuthorizeCode(t, identity)
-	require.NoError(t, db.Model(&model.User{}).Where("id = ?", user.Id).Update("auth_version", 2).Error)
-	_, response = desktopExchange(t, revoked, desktopTestVerifier, desktopTestRedirect)
-	assert.False(t, response.Success)
-	assert.Equal(t, desktopInvalidCodeKey, response.MessageKey)
+			// A password change or forced logout after authorization bumps auth_version.
+			revoked := desktopAuthorizeCode(t, identity)
+			require.NoError(t, db.Model(&model.User{}).Where("id = ?", user.Id).Update("auth_version", 2).Error)
+			_, response = desktopExchange(t, revoked, desktopTestVerifier, desktopTestRedirect)
+			assert.False(t, response.Success)
+			assert.Equal(t, desktopInvalidCodeKey, response.MessageKey)
+		})
+	}
 }
 
 func TestDesktopAuthorizeRejectsInvalidRequests(t *testing.T) {
-	_, _, identity := setupDesktopAuthTest(t)
-	sum := sha256.Sum256([]byte(desktopTestVerifier))
-	valid := map[string]string{
-		"redirect_uri":          desktopTestRedirect,
-		"code_challenge":        base64.RawURLEncoding.EncodeToString(sum[:]),
-		"code_challenge_method": "S256",
-	}
-	with := func(key, value string) map[string]string {
-		copied := map[string]string{}
-		maps.Copy(copied, valid)
-		copied[key] = value
-		return copied
-	}
+	for _, dialect := range desktopAuthDialects {
+		t.Run(dialect.kind, func(t *testing.T) {
+			_, _, identity := setupDesktopAuthTest(t, dialect.kind, dialect.env)
+			sum := sha256.Sum256([]byte(desktopTestVerifier))
+			valid := map[string]string{
+				"redirect_uri":          desktopTestRedirect,
+				"code_challenge":        base64.RawURLEncoding.EncodeToString(sum[:]),
+				"code_challenge_method": "S256",
+			}
+			with := func(key, value string) map[string]string {
+				copied := map[string]string{}
+				maps.Copy(copied, valid)
+				copied[key] = value
+				return copied
+			}
 
-	for name, payload := range map[string]map[string]string{
-		"localhost redirect": with("redirect_uri", "http://localhost:53682/callback"),
-		"plain method":       with("code_challenge_method", "plain"),
-		"short challenge":    with("code_challenge", "abc"),
-	} {
-		_, response := desktopRequest(t, "/api/user/desktop/authorize", payload, &identity, DesktopAuthorize)
-		assert.False(t, response.Success, name)
-		assert.Equal(t, desktopInvalidRequestKey, response.MessageKey, name)
-	}
+			for name, payload := range map[string]map[string]string{
+				"localhost redirect": with("redirect_uri", "http://localhost:53682/callback"),
+				"plain method":       with("code_challenge_method", "plain"),
+				"short challenge":    with("code_challenge", "abc"),
+			} {
+				_, response := desktopRequest(t, "/api/user/desktop/authorize", payload, &identity, DesktopAuthorize)
+				assert.False(t, response.Success, name)
+				assert.Equal(t, desktopInvalidRequestKey, response.MessageKey, name)
+			}
 
-	pat := service.AuthIdentity{UserID: identity.UserID, SessionID: "pat:1", UserAuthVersion: 1, SessionVersion: 1}
-	recorder, _ := desktopRequest(t, "/api/user/desktop/authorize", valid, &pat, DesktopAuthorize)
-	assert.Equal(t, http.StatusUnauthorized, recorder.Code)
-	recorder, _ = desktopRequest(t, "/api/user/desktop/authorize", valid, nil, DesktopAuthorize)
-	assert.Equal(t, http.StatusUnauthorized, recorder.Code)
+			pat := service.AuthIdentity{UserID: identity.UserID, SessionID: "pat:1", UserAuthVersion: 1, SessionVersion: 1}
+			recorder, _ := desktopRequest(t, "/api/user/desktop/authorize", valid, &pat, DesktopAuthorize)
+			assert.Equal(t, http.StatusUnauthorized, recorder.Code)
+			recorder, _ = desktopRequest(t, "/api/user/desktop/authorize", valid, nil, DesktopAuthorize)
+			assert.Equal(t, http.StatusUnauthorized, recorder.Code)
+		})
+	}
 }
