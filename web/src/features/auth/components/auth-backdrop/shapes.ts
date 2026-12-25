@@ -28,11 +28,28 @@ export const LEAF_PATH =
 export const LEAF_VEINS_PATH =
   'M0 0L0 -40M0 0L-19 -14M0 0L19 -14M0 -1L-12 -30M0 -1L12 -30'
 
+/** 葫芦高光：光从左上来，上下两个瓜肚左侧各一道弧，坐标同 GOURD_PATH */
+export const GOURD_SHINE_PATH =
+  'M-15 59C-20 64 -22 72 -18 82M-7 21C-10 24 -11 29 -9 34'
+
 /** 卷须：起点在原点 */
 export const TENDRIL_PATH = 'M0 0C9 -3 17 3 14 11C12 17 4 17 4 11C4 7 9 6 10 9'
 
 /** 叶子或卷须的摆放：位置、旋转角度、缩放 */
 export type Placement = { x: number; y: number; r: number; s: number }
 
-/** 挂着的葫芦：挂点、蒂长、缩放 */
-export type HangingGourd = { x: number; y: number; stem: number; s: number }
+/**
+ * 挂着的葫芦。x、y 是挂点，stem 是蒂长，s 是缩放。
+ * tone、ink 是瓜身和轮廓线里主色所占的百分比，其余是纸色；
+ * alpha 是整体不透明度，shine 是高光的不透明度（0 表示不画）。
+ */
+export type HangingGourd = {
+  x: number
+  y: number
+  stem: number
+  s: number
+  tone: number
+  ink: number
+  alpha: number
+  shine: number
+}

@@ -16,8 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import type { CSSProperties } from 'react'
+
 import {
   GOURD_PATH,
+  GOURD_SHINE_PATH,
   LEAF_PATH,
   LEAF_VEINS_PATH,
   TENDRIL_PATH,
@@ -45,16 +48,76 @@ const TRELLIS_TENDRILS: Placement[] = [
   { x: 411, y: 56, r: -70, s: 1.2 },
   { x: 288, y: 65, r: -50, s: 1.2 },
 ]
-// 七个葫芦大小相近，蒂长短交错
+// 七个葫芦有远有近：近的大、颜色深、挂得低、带高光；远的小、颜色浅、半透明。
+// 最大的两个放在右边，离居中的表单远
 const TRELLIS_GOURDS: HangingGourd[] = [
-  { x: 572, y: 78.4, stem: 92, s: 0.78 },
-  { x: 506, y: 85.8, stem: 36, s: 0.9 },
-  { x: 442, y: 88.9, stem: 112, s: 0.7 },
-  { x: 380, y: 95, stem: 54, s: 0.92 },
-  { x: 318, y: 96, stem: 96, s: 0.68 },
-  { x: 258, y: 101.9, stem: 30, s: 0.84 },
-  { x: 200, y: 104.7, stem: 70, s: 0.62 },
+  {
+    x: 572,
+    y: 78.4,
+    stem: 64,
+    s: 0.92,
+    tone: 28,
+    ink: 80,
+    alpha: 0.95,
+    shine: 0.6,
+  },
+  {
+    x: 506,
+    y: 85.8,
+    stem: 96,
+    s: 1.16,
+    tone: 40,
+    ink: 92,
+    alpha: 1,
+    shine: 0.85,
+  },
+  {
+    x: 442,
+    y: 88.9,
+    stem: 28,
+    s: 0.54,
+    tone: 9,
+    ink: 48,
+    alpha: 0.72,
+    shine: 0,
+  },
+  { x: 380, y: 95, stem: 44, s: 1.04, tone: 34, ink: 88, alpha: 1, shine: 0.8 },
+  {
+    x: 318,
+    y: 96,
+    stem: 112,
+    s: 0.78,
+    tone: 20,
+    ink: 68,
+    alpha: 0.88,
+    shine: 0.45,
+  },
+  {
+    x: 258,
+    y: 101.9,
+    stem: 60,
+    s: 0.6,
+    tone: 12,
+    ink: 54,
+    alpha: 0.76,
+    shine: 0,
+  },
+  {
+    x: 200,
+    y: 104.7,
+    stem: 20,
+    s: 0.68,
+    tone: 16,
+    ink: 60,
+    alpha: 0.82,
+    shine: 0.3,
+  },
 ]
+// 浅（远）的先画，深（近）的后画，近的盖住远的；order 保留从右到左的出场顺序
+const GOURDS_BACK_TO_FRONT = TRELLIS_GOURDS.map((gourd, order) => ({
+  ...gourd,
+  order,
+})).sort((a, b) => a.tone - b.tone)
 
 // 左下：从底边长出来的一丛藤叶
 const GROUND_VINE_PATHS = [
@@ -135,28 +198,41 @@ export function AuthBackdrop() {
           tendrils={TRELLIS_TENDRILS}
           delay={0.5}
         />
-        {TRELLIS_GOURDS.map((gourd, i) => {
+        {GOURDS_BACK_TO_FRONT.map((gourd) => {
           const top = gourd.y + gourd.stem
+          const body = `translate(${gourd.x} ${top - 14 * gourd.s}) scale(${gourd.s})`
           return (
             <g
               key={gourd.x}
               data-testid='gourd'
-              className='gourd-fade'
-              style={{ animationDelay: `${1.1 + i * 0.18}s` }}
+              className='gourd-hang gourd-fade'
+              style={
+                {
+                  animationDelay: `${1.1 + gourd.order * 0.18}s`,
+                  '--gourd-alpha': gourd.alpha,
+                  '--gourd-tone': `${gourd.tone}%`,
+                  '--gourd-ink': `${gourd.ink}%`,
+                  '--gourd-stem-width': 0.8 + 0.7 * gourd.s,
+                } as CSSProperties
+              }
             >
               <g
                 className='gourd-sway'
-                style={{ animationDelay: `${-i * 1.7}s` }}
+                style={{ animationDelay: `${-gourd.order * 1.7}s` }}
               >
                 <path
                   d={`M${gourd.x} ${gourd.y}C${gourd.x + 5} ${gourd.y + gourd.stem * 0.35} ${gourd.x - 5} ${gourd.y + gourd.stem * 0.7} ${gourd.x} ${top}`}
-                  className='gourd-line'
+                  className='gourd-stem'
                 />
-                <path
-                  d={GOURD_PATH}
-                  className='gourd-fruit'
-                  transform={`translate(${gourd.x} ${top - 14 * gourd.s}) scale(${gourd.s})`}
-                />
+                <path d={GOURD_PATH} className='gourd-fruit' transform={body} />
+                {gourd.shine > 0 && (
+                  <path
+                    d={GOURD_SHINE_PATH}
+                    className='gourd-shine'
+                    opacity={gourd.shine}
+                    transform={body}
+                  />
+                )}
               </g>
             </g>
           )

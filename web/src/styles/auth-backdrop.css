@@ -22,14 +22,14 @@ For commercial licensing, please contact support@quantumnous.com
     --gourd-paper: oklch(0.974 0.012 85);
     --gourd-line: color-mix(in oklch, var(--primary) 72%, transparent);
     --gourd-leaf-wash: color-mix(in oklch, var(--primary) 7%, transparent);
-    --gourd-fruit-wash: color-mix(in oklch, var(--primary) 14%, transparent);
+    --gourd-shine: oklch(0.99 0.008 90);
     --background: var(--gourd-paper);
   }
   .dark .gourd-auth {
     --gourd-paper: color-mix(in oklch, var(--primary) 9%, oklch(0.18 0 0));
     --gourd-line: color-mix(in oklch, var(--primary) 52%, transparent);
     --gourd-leaf-wash: color-mix(in oklch, var(--primary) 5%, transparent);
-    --gourd-fruit-wash: color-mix(in oklch, var(--primary) 11%, transparent);
+    --gourd-shine: color-mix(in oklch, var(--primary) 40%, oklch(0.92 0.03 90));
   }
 
   .gourd-backdrop {
@@ -68,10 +68,60 @@ For commercial licensing, please contact support@quantumnous.com
     stroke-linecap: round;
     opacity: 0.7;
   }
+  /*
+   * 七个葫芦各自的深浅：--gourd-tone 是瓜身、--gourd-ink 是轮廓里主色的比例，
+   * 和纸色混成不透明色，近处的葫芦才能盖住后面的线条
+   */
   .gourd-fruit {
-    fill: var(--gourd-fruit-wash);
-    stroke: var(--gourd-line);
+    fill: color-mix(
+      in oklch,
+      var(--primary) var(--gourd-tone, 14%),
+      var(--gourd-paper)
+    );
+    stroke: color-mix(
+      in oklch,
+      var(--primary) var(--gourd-ink, 72%),
+      var(--gourd-paper)
+    );
     stroke-width: 1.4;
+  }
+  .gourd-stem {
+    fill: none;
+    stroke: color-mix(
+      in oklch,
+      var(--primary) var(--gourd-ink, 72%),
+      var(--gourd-paper)
+    );
+    stroke-width: calc(var(--gourd-stem-width, 1.4) * 1px);
+    stroke-linecap: round;
+  }
+  .gourd-hang {
+    opacity: var(--gourd-alpha, 1);
+  }
+  /* 暗色纸底上浅色的远处葫芦会融进底色，把浅的往上抬，深的基本不变 */
+  .dark .gourd-hang {
+    opacity: calc(var(--gourd-alpha, 1) * 0.5 + 0.5);
+  }
+  .dark .gourd-fruit {
+    fill: color-mix(
+      in oklch,
+      var(--primary) calc(var(--gourd-tone, 14%) * 0.8 + 8%),
+      var(--gourd-paper)
+    );
+  }
+  .dark .gourd-fruit,
+  .dark .gourd-stem {
+    stroke: color-mix(
+      in oklch,
+      var(--primary) calc(var(--gourd-ink, 72%) * 0.7 + 30%),
+      var(--gourd-paper)
+    );
+  }
+  .gourd-shine {
+    fill: none;
+    stroke: var(--gourd-shine);
+    stroke-width: 3;
+    stroke-linecap: round;
   }
   /* 窄屏上 SVG 缩小到一半左右，线条加粗，看起来仍约 1px */
   @media (width < 40rem) {
@@ -84,6 +134,9 @@ For commercial licensing, please contact support@quantumnous.com
     }
     .gourd-vein {
       stroke-width: 1.8;
+    }
+    .gourd-stem {
+      stroke-width: calc(var(--gourd-stem-width, 1.4) * 1.8px);
     }
   }
 
