@@ -41,7 +41,7 @@ function AuthPageStub() {
 
 async function renderAuthPage() {
   const client = new QueryClient()
-  const status: SystemStatus = { system_name: 'Gourd', logo: '/logo.png' }
+  const status: SystemStatus = { system_name: '葫芦娃', logo: '/logo.png' }
   client.setQueryData(STATUS_QUERY_KEY, status)
   const router = createRouter({
     routeTree: createRootRoute({ component: AuthPageStub }),
