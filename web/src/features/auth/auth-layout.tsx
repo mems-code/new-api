@@ -22,6 +22,8 @@ import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemConfig } from '@/hooks/use-system-config'
 
+import { AuthBackdrop } from './components/auth-backdrop'
+
 type AuthLayoutProps = {
   children: React.ReactNode
 }
@@ -30,8 +32,10 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { t } = useTranslation()
   const { systemName, logo, loading } = useSystemConfig()
 
+  // min-h-svh 而不是 h-svh：表单比一屏高时（如手机上的注册页）页面跟着变高，背景铺满全部内容
   return (
-    <div className='relative grid h-svh max-w-none'>
+    <div className='gourd-auth bg-background relative isolate grid min-h-svh max-w-none'>
+      <AuthBackdrop />
       <Link
         to='/'
         className='absolute top-4 left-4 z-10 flex items-center gap-2 transition-opacity hover:opacity-80 sm:top-8 sm:left-8'

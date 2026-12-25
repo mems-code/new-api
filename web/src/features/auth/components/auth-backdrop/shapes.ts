@@ -1,0 +1,38 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+/** 葫芦外形：中轴 x=0，瓜顶 y=14，腰 y=46，底 y=100，上肚半宽 15，下肚半宽 27 */
+export const GOURD_PATH =
+  'M0 14C9 14 15 21 15 30C15 38 8 40 8 46C8 52 27 58 27 72C27 88 15 100 0 100C-15 100 -27 88 -27 72C-27 58 -8 52 -8 46C-8 40 -15 38 -15 30C-15 21 -9 14 0 14Z'
+
+/** 葫芦叶：叶柄在原点，叶尖朝上到 (0, -46) */
+export const LEAF_PATH =
+  'M0 0C-6 4 -20 4 -26 -6C-32 -16 -26 -30 -14 -36C-8 -40 -3 -42 0 -46C3 -42 8 -40 14 -36C26 -30 32 -16 26 -6C20 4 6 4 0 0Z'
+
+/** 叶脉：从叶柄放射 */
+export const LEAF_VEINS_PATH =
+  'M0 0L0 -40M0 0L-19 -14M0 0L19 -14M0 -1L-12 -30M0 -1L12 -30'
+
+/** 卷须：起点在原点 */
+export const TENDRIL_PATH = 'M0 0C9 -3 17 3 14 11C12 17 4 17 4 11C4 7 9 6 10 9'
+
+/** 叶子或卷须的摆放：位置、旋转角度、缩放 */
+export type Placement = { x: number; y: number; r: number; s: number }
+
+/** 挂着的葫芦：挂点、蒂长、缩放 */
+export type HangingGourd = { x: number; y: number; stem: number; s: number }

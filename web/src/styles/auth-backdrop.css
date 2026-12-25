@@ -1,0 +1,128 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+/* 登录页背景（features/auth/components/auth-backdrop）。米白纸底，绿色线条从主题主色派生 */
+@layer components {
+  .gourd-auth {
+    --gourd-paper: oklch(0.974 0.012 85);
+    --gourd-line: color-mix(in oklch, var(--primary) 72%, transparent);
+    --gourd-leaf-wash: color-mix(in oklch, var(--primary) 7%, transparent);
+    --gourd-fruit-wash: color-mix(in oklch, var(--primary) 14%, transparent);
+    --background: var(--gourd-paper);
+  }
+  .dark .gourd-auth {
+    --gourd-paper: color-mix(in oklch, var(--primary) 9%, oklch(0.18 0 0));
+    --gourd-line: color-mix(in oklch, var(--primary) 52%, transparent);
+    --gourd-leaf-wash: color-mix(in oklch, var(--primary) 5%, transparent);
+    --gourd-fruit-wash: color-mix(in oklch, var(--primary) 11%, transparent);
+  }
+
+  .gourd-backdrop {
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* 宣纸颗粒 */
+  .gourd-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.08;
+    mix-blend-mode: multiply;
+  }
+  .dark .gourd-grain {
+    opacity: 0.05;
+    mix-blend-mode: screen;
+  }
+
+  .gourd-line {
+    fill: none;
+    stroke: var(--gourd-line);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .gourd-leaf {
+    fill: var(--gourd-leaf-wash);
+    stroke: var(--gourd-line);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+  .gourd-vein {
+    fill: none;
+    stroke: var(--gourd-line);
+    stroke-width: 1;
+    stroke-linecap: round;
+    opacity: 0.7;
+  }
+  .gourd-fruit {
+    fill: var(--gourd-fruit-wash);
+    stroke: var(--gourd-line);
+    stroke-width: 1.4;
+  }
+  /* 窄屏上 SVG 缩小到一半左右，线条加粗，看起来仍约 1px */
+  @media (width < 40rem) {
+    .gourd-line {
+      stroke-width: 2.8;
+    }
+    .gourd-leaf,
+    .gourd-fruit {
+      stroke-width: 2.4;
+    }
+    .gourd-vein {
+      stroke-width: 1.8;
+    }
+  }
+
+  /* 动画：基础样式就是最终画面，动画只负责入场和轻微摆动 */
+  @keyframes gourd-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes gourd-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes gourd-sway {
+    0%,
+    100% {
+      transform: rotate(-2deg);
+    }
+    50% {
+      transform: rotate(2deg);
+    }
+  }
+  .gourd-draw {
+    stroke-dasharray: 1;
+    animation: gourd-draw 2.4s cubic-bezier(0.55, 0.1, 0.25, 1) both;
+  }
+  .gourd-fade {
+    animation: gourd-fade 1.2s ease-out both;
+  }
+  .gourd-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: gourd-sway 7s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gourd-backdrop,
+    .gourd-backdrop * {
+      animation: none !important;
+    }
+  }
+}
