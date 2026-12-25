@@ -36,6 +36,24 @@ For commercial licensing, please contact support@quantumnous.com
     pointer-events: none;
     user-select: none;
   }
+  /*
+   * 装饰整体浓度。浅色 0.4 时藤叶线条对纸色约 1.5:1、近处葫芦轮廓约 1.7:1，
+   * 比表单文字弱得多；七个葫芦之间的深浅比例不受影响。手机上装饰更小，略浓一点
+   */
+  .gourd-backdrop > svg {
+    opacity: 0.4;
+  }
+  .dark .gourd-backdrop > svg {
+    opacity: 0.45;
+  }
+  @media (width < 40rem) {
+    .gourd-backdrop > svg {
+      opacity: 0.5;
+    }
+    .dark .gourd-backdrop > svg {
+      opacity: 0.55;
+    }
+  }
 
   /* 宣纸颗粒 */
   .gourd-grain {
@@ -154,10 +172,10 @@ For commercial licensing, please contact support@quantumnous.com
   @keyframes gourd-sway {
     0%,
     100% {
-      transform: rotate(-2deg);
+      transform: rotate(-1.2deg);
     }
     50% {
-      transform: rotate(2deg);
+      transform: rotate(1.2deg);
     }
   }
   .gourd-draw {
@@ -170,7 +188,7 @@ For commercial licensing, please contact support@quantumnous.com
   .gourd-sway {
     transform-box: fill-box;
     transform-origin: 50% 0;
-    animation: gourd-sway 7s ease-in-out infinite;
+    animation: gourd-sway 9s ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .gourd-backdrop,

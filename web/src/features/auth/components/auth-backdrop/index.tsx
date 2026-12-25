@@ -77,8 +77,8 @@ const TRELLIS_GOURDS: HangingGourd[] = [
     stem: 28,
     s: 0.54,
     tone: 9,
-    ink: 48,
-    alpha: 0.72,
+    ink: 56,
+    alpha: 0.78,
     shine: 0,
   },
   { x: 380, y: 95, stem: 44, s: 1.04, tone: 34, ink: 88, alpha: 1, shine: 0.8 },
@@ -98,8 +98,8 @@ const TRELLIS_GOURDS: HangingGourd[] = [
     stem: 60,
     s: 0.6,
     tone: 12,
-    ink: 54,
-    alpha: 0.76,
+    ink: 60,
+    alpha: 0.8,
     shine: 0,
   },
   {
@@ -184,7 +184,7 @@ export function AuthBackdrop() {
       <div className='gourd-grain absolute inset-0' />
       <svg
         viewBox='0 0 620 320'
-        className='absolute top-0 right-0 w-[clamp(230px,calc(66vw_-_295px),640px)]'
+        className='absolute top-0 right-0 w-[clamp(230px,calc(66vw_-_295px),560px)]'
       >
         <path d={POLE_PATH} className='gourd-line' />
         <path d={POLE_NODES_PATH} className='gourd-line' />
@@ -240,7 +240,7 @@ export function AuthBackdrop() {
       </svg>
       <svg
         viewBox='0 0 460 380'
-        className='absolute bottom-0 left-0 hidden w-[clamp(240px,calc(51vw_-_230px),460px)] lg:block'
+        className='absolute bottom-0 left-0 hidden w-[clamp(240px,calc(51vw_-_230px),400px)] lg:block'
       >
         {GROUND_VINE_PATHS.map((d) => (
           <path
